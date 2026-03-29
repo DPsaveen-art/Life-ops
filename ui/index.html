@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Ops OS</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <span style="font-size: 2.5rem; color: var(--accent-color); font-weight: 800;">$</span>
+            Life Ops OS
+        </div>
+        <div class="undo-redo-bar"
+            style="display: flex; gap: 8px; padding: 0 20px 20px 20px; border-bottom: 1px solid var(--border-color);">
+            <button class="btn btn-outline" id="undo-btn" onclick="undo()" title="Undo (Ctrl+Z)"
+                style="flex: 1; padding: 4px; font-size: 0.8rem;">↩️ Undo</button>
+            <button class="btn btn-outline" id="redo-btn" onclick="redo()" title="Redo (Ctrl+Y)"
+                style="flex: 1; padding: 4px; font-size: 0.8rem;">↪️ Redo</button>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" data-section="dashboard">
+                <span>🏠</span> Dashboard
+            </li>
+            <li class="nav-item" data-section="bills">
+                <span>💳</span> Bills
+            </li>
+            <li class="nav-item" data-section="incomes">
+                <span>💰</span> Incomes
+            </li>
+            <li class="nav-item" data-section="subs">
+                <span>🔄</span> Subscriptions
+            </li>
+            <li class="nav-item" data-section="renewals">
+                <span>📅</span> Renewals
+            </li>
+            <li class="nav-item" data-section="reminders">
+                <span>🔔</span> Reminders
+            </li>
+            <li class="nav-item" data-section="settings">
+                <span>⚙️</span> Settings
+            </li>
+        </ul>
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border-color);">
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">Last Sync: Just Now</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">Version 1.0.0</div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="page-section active">
+            <header>
+                <h1>Life Snapshot</h1>
+                <div>
+                    <button class="btn btn-outline" onclick="loadDashboard()">🔄 Refresh</button>
+                    <button class="btn btn-primary" onclick="showStress30()">📉 Stress 30</button>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Monthly Bills</div>
+                    <div class="stat-value" id="stat-monthly-bills">LKR 0.00</div>
+                    <div class="stat-trend space-filler">&nbsp;</div>
+                </div>
+                <div class="stat-card" style="border-left: 4px solid #4ade80;">
+                    <div class="stat-title">Expected Income</div>
+                    <div class="stat-value" id="stat-expected-income">LKR 0.00</div>
+                    <div class="stat-trend">Total pending incoming</div>
+                </div>
+                <div class="stat-card" style="border-left: 4px solid #22c55e;">
+                    <div class="stat-title">Received Income</div>
+                    <div class="stat-value" id="stat-received-income">LKR 0.00</div>
+                    <div class="stat-trend">Total received this month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Monthly Subscriptions</div>
+                    <div class="stat-value" id="stat-monthly-subs">LKR 0.00</div>
+                    <div class="stat-trend">Recurring expenses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Annual Subscriptions</div>
+                    <div class="stat-value" id="stat-annual-subs">LKR 0.00</div>
+                    <div class="stat-trend">Estimated yearly cost</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Due in 7 Days</div>
+                    <div class="stat-value" id="stat-due-count">0</div>
+                    <div class="stat-trend">Upcoming stressors</div>
+                </div>
+                <!-- Recurring Boxes -->
+                <div class="stat-card stat-recurring">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="stat-title">Paid Recurring</div>
+                        <select id="recurring-filter" class="mini-select" onchange="updateRecurringStats()">
+                            <option value="all">All Items</option>
+                        </select>
+                    </div>
+                    <div class="stat-value" id="stat-paid-recurring">LKR 0.00</div>
+                    <div class="stat-trend">Total installments paid</div>
+                </div>
+                <div class="stat-card stat-recurring">
+                    <div class="stat-title">Remaining Recurring</div>
+                    <div class="stat-value" id="stat-remaining-recurring">LKR 0.00</div>
+                    <div class="stat-trend">Total installments to be paid</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="data-table-container">
+                    <div style="padding: 20px; font-weight: 700;">📅 Upcoming (Next 7 Days)</div>
+                    <table id="next7-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data injected here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="data-table-container">
+                    <div style="padding: 20px; font-weight: 700; color: var(--danger);">💀 Kill List (Consider
+                        Canceling)</div>
+                    <table id="kill-list-table">
+                        <thead>
+                            <tr>
+                                <th>Subscription</th>
+                                <th>Amount</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bills Section -->
+        <section id="bills" class="page-section">
+            <header>
+                <h1>Expenses (Bills)</h1>
+                <div style="display: flex; gap: 12px;">
+                    <input type="text" class="search-bar" placeholder="Search bills..." onkeyup="filterTable('bills')">
+                    <button class="btn btn-primary" onclick="openModal('bill')">+ Add Bill</button>
+                </div>
+            </header>
+
+            <div class="finance-tabs">
+                <button class="tab-btn active" onclick="showFinanceSubSection('recurring')">Recurring
+                    Commitments</button>
+                <button class="tab-btn" onclick="showFinanceSubSection('one-time')">One-Time Bills</button>
+            </div>
+
+            <!-- Recurring Bills Section -->
+            <div id="bills-recurring" class="sub-section active">
+                <div id="recurring-bills-container">
+                    <!-- Structured grids injected here -->
+                </div>
+            </div>
+
+            <!-- One-Time Bills Section -->
+            <div id="bills-one-time" class="sub-section">
+                <div class="data-table-container">
+                    <table id="one-time-bills-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Incomes Section -->
+        <section id="incomes" class="page-section">
+            <header>
+                <h1>Incoming Funds (Incomes)</h1>
+                <div style="display: flex; gap: 12px;">
+                    <input type="text" class="search-bar" placeholder="Search incomes..."
+                        onkeyup="filterTable('incomes')">
+                    <button class="btn btn-primary" onclick="openModal('income')">+ Add Income</button>
+                </div>
+            </header>
+            <div class="data-table-container">
+                <table id="incomes-table">
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Amount</th>
+                            <th>Expected Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Subscriptions Section -->
+        <section id="subs" class="page-section">
+            <header>
+                <h1>Subscriptions</h1>
+                <div style="display: flex; gap: 12px;">
+                    <input type="text" class="search-bar" placeholder="Search subs..." onkeyup="filterTable('subs')">
+                    <button class="btn btn-primary" onclick="openModal('sub')">+ Add Subscription</button>
+                </div>
+            </header>
+            <div class="data-table-container">
+                <table id="subs-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Amount</th>
+                            <th>Cycle</th>
+                            <th>Next Charge</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Renewals Section -->
+        <section id="renewals" class="page-section">
+            <header>
+                <h1>Passport & Renewals</h1>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-primary" onclick="openModal('renewal')">+ Add Renewal</button>
+                </div>
+            </header>
+            <div class="data-table-container">
+                <table id="renewals-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Renewal Date</th>
+                            <th>Category</th>
+                            <th>Cost</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reminders Section -->
+        <section id="reminders" class="page-section">
+            <header>
+                <h1>Life Reminders</h1>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-primary" onclick="openModal('reminder')">+ Add Reminder</button>
+                </div>
+            </header>
+            <div class="data-table-container">
+                <table id="reminders-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Due Date</th>
+                            <th>Priority</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="page-section">
+            <header>
+                <h1>Settings</h1>
+            </header>
+            <div style="max-width: 600px;">
+                <div class="stat-card" style="margin-bottom: 24px;">
+                    <h3>Backup & Restore</h3>
+                    <p style="color: var(--text-secondary); margin: 8px 0 20px;">Protect your life data by exporting a
+                        backup of your database.</p>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-outline" onclick="exportBackup()">📤 Export SQLite</button>
+                        <button class="btn btn-outline" onclick="importBackup()">📥 Import SQLite</button>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Data Export</h3>
+                    <p style="color: var(--text-secondary); margin: 8px 0 20px;">Download your data in CSV format.</p>
+                    <button class="btn btn-outline" onclick="exportCSV()">📊 Export all to CSV</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay">
+        <!-- Generic Modal Content will be injected or handled via show/hide -->
+        <div class="modal" id="form-modal">
+            <div class="modal-header">
+                <h2 id="modal-title">Add Item</h2>
+                <button onclick="closeModal()"
+                    style="background:none; border:none; color:white; cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <form id="generic-form">
+                <!-- Fields injected via JS -->
+                <div id="form-fields"></div>
+                <div style="margin-top: 32px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stress 30 Modal -->
+    <div id="stress-modal" class="modal-overlay">
+        <div class="modal" style="width: 800px;">
+            <div class="modal-header">
+                <h2>Next 30 Days of Life Stress</h2>
+                <button onclick="document.getElementById('stress-modal').style.display='none'"
+                    style="background:none; border:none; color:white; cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <div class="data-table-container" style="max-height: 500px; overflow-y: auto;">
+                <table id="stress-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Name</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui-utils.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
